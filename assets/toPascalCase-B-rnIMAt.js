@@ -1,0 +1,1 @@
+var e=e=>e[0]?.toUpperCase()+e.slice(1).toLowerCase();export{e as t};
