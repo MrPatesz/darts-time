@@ -2,15 +2,17 @@ import z from "zod";
 
 import { averageSchema } from "../schemas/average";
 import { checkoutSchema } from "../schemas/checkout";
-import { idSchema } from "../schemas/id";
+import { idSchema, type Id } from "../schemas/id";
 import { useValidLocalStorage } from "./useValidLocalStorage";
 
 const historyItemSchema = z.object({
+    // TODO startscore?
     profiles: z.array(
         z.object({
             id: idSchema,
             average: averageSchema,
             checkout: checkoutSchema,
+            // TODO handicap?
         }),
     ),
     winnerId: idSchema,
@@ -30,7 +32,7 @@ export const useHistory = () => {
 
     const remove = (index: number) => setHistory((prev) => prev.toSpliced(index, 1));
 
-    const getStats = (id: number) => {
+    const getStats = (id: Id) => {
         return history
             .map((item) => {
                 const player = item.profiles.find((p) => p.id === id);

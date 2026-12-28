@@ -26,7 +26,7 @@ export const ProfileField = ({
             group: toPascalCase(k),
             items: v.map((p) => ({
                 value: p.id,
-                label: p.name,
+                label: p.type === "DARTBOT" ? `${p.name} (${p.average} | ${p.checkout}%)` : p.name,
                 disabled: disabledIds?.includes(p.id),
             })),
         }))
@@ -60,15 +60,12 @@ export const ProfileField = ({
                 rightSectionPointerEvents={"all"}
                 rightSection={
                     <Tooltip label={"Create"}>
-                        <ActionIcon
-                            onClick={toggleShowCreationModal}
-                            size={"sm"}
-                            disabled={Boolean(field.state.value)}
-                        >
+                        <ActionIcon onClick={toggleShowCreationModal} size={"sm"}>
                             <IconPlus />
                         </ActionIcon>
                     </Tooltip>
                 }
+                searchable
             />
         </>
     );

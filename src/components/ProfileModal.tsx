@@ -3,9 +3,10 @@ import { Button, Modal, Stack } from "@mantine/core";
 import { ProfileType } from "../enums/profileType";
 import { useAppForm } from "../hooks/useAppForm";
 import { useProfiles } from "../hooks/useProfiles";
+import type { Id } from "../schemas/id";
 import { type Profile, profileSchema } from "../schemas/profile";
 
-export function ProfileModal({ id, onClose }: { id: number; onClose: (newId?: number) => void }) {
+export function ProfileModal({ id, onClose }: { id: Id; onClose: (newId?: number) => void }) {
     const { profiles, add, update } = useProfiles();
 
     const creation = id === 0;

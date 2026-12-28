@@ -1,6 +1,7 @@
 import z from "zod";
 
 import { ProfileType } from "../enums/profileType";
+import type { Id } from "../schemas/id";
 import { profileSchema, type Profile } from "../schemas/profile";
 import { calculateAverage } from "../utils/calculateAverage";
 import { defaultBots } from "../utils/defaultBots";
@@ -35,7 +36,7 @@ export const useProfiles = () => {
         return newId;
     };
 
-    const remove = (id: number) =>
+    const remove = (id: Id) =>
         setProfiles((prev) => {
             const index = prev.findIndex((p) => p.id === id);
             return prev.toSpliced(index, 1);
@@ -49,5 +50,7 @@ export const useProfiles = () => {
         });
     };
 
-    return { profiles, add, remove, update };
+    const getById = (id: Id) => profiles.find((p) => p.id === id);
+
+    return { profiles, add, remove, update, getById };
 };

@@ -10,12 +10,14 @@ import {
     Tooltip,
 } from "@mantine/core";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { PageTitle } from "../components/PageTitle";
 import { useAppForm } from "../hooks/useAppForm";
-import { defaultConfig, configSchema } from "../schemas/config";
+import { useConfig } from "../hooks/useConfig";
+import { useGame } from "../hooks/useGame";
+import { getConfigSchema } from "../schemas/config";
 import { getErrorString } from "../utils/getErrorString";
 
 export const Route = createFileRoute("/play")({
@@ -25,12 +27,17 @@ export const Route = createFileRoute("/play")({
 function RouteComponent() {
     const [enableSets, setEnableSets] = useState(false);
 
+    const [config, setConfig] = useConfig();
+    const { stopGame } = useGame();
+    const navigate = useNavigate();
+
     const form = useAppForm({
-        defaultValues: defaultConfig,
-        validators: { onSubmit: configSchema },
-        onSubmit: async (/* { value } */) => {
-            // await navigate({ to: "/game" });
-            // TODO save game configs
+        defaultValues: config,
+        validators: { onSubmit: getConfigSchema(1) },
+        onSubmit: async ({ value }) => {
+            setConfig(value);
+            stopGame();
+            await navigate({ to: "/game" });
         },
     });
 

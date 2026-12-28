@@ -1,6 +1,7 @@
 import {
     ActionIcon,
     Box,
+    Chip,
     Grid,
     Group,
     Input,
@@ -82,6 +83,13 @@ const theme: MantineThemeOverride = {
         Input: Input.extend({
             defaultProps: {
                 flex: 1,
+            },
+        }),
+        Chip: Chip.extend({
+            defaultProps: {
+                radius: "md",
+                styles: { label: { padding: 6 } },
+                checked: false,
             },
         }),
         NumberInput: NumberInput.extend({

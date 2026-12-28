@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as GameRouteImport } from './routes/game'
+import { Route as GameResultRouteImport } from './routes/game-result'
 import { Route as PlayRouteImport } from './routes/play'
 import { Route as ProfilesRouteImport } from './routes/profiles'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -17,6 +19,16 @@ import { Route as SettingsRouteImport } from './routes/settings'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GameRoute = GameRouteImport.update({
+  id: '/game',
+  path: '/game',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GameResultRoute = GameResultRouteImport.update({
+  id: '/game-result',
+  path: '/game-result',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlayRoute = PlayRouteImport.update({
@@ -37,12 +49,16 @@ const SettingsRoute = SettingsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/game': typeof GameRoute
+  '/game-result': typeof GameResultRoute
   '/play': typeof PlayRoute
   '/profiles': typeof ProfilesRoute
   '/settings': typeof SettingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/game': typeof GameRoute
+  '/game-result': typeof GameResultRoute
   '/play': typeof PlayRoute
   '/profiles': typeof ProfilesRoute
   '/settings': typeof SettingsRoute
@@ -50,20 +66,32 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/game': typeof GameRoute
+  '/game-result': typeof GameResultRoute
   '/play': typeof PlayRoute
   '/profiles': typeof ProfilesRoute
   '/settings': typeof SettingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/play' | '/profiles' | '/settings'
+  fullPaths:
+    '/' | '/game' | '/game-result' | '/play' | '/profiles' | '/settings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/play' | '/profiles' | '/settings'
-  id: '__root__' | '/' | '/play' | '/profiles' | '/settings'
+  to: '/' | '/game' | '/game-result' | '/play' | '/profiles' | '/settings'
+  id:
+    | '__root__'
+    | '/'
+    | '/game'
+    | '/game-result'
+    | '/play'
+    | '/profiles'
+    | '/settings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  GameRoute: typeof GameRoute
+  GameResultRoute: typeof GameResultRoute
   PlayRoute: typeof PlayRoute
   ProfilesRoute: typeof ProfilesRoute
   SettingsRoute: typeof SettingsRoute
@@ -76,6 +104,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/game': {
+      id: '/game'
+      path: '/game'
+      fullPath: '/game'
+      preLoaderRoute: typeof GameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/game-result': {
+      id: '/game-result'
+      path: '/game-result'
+      fullPath: '/game-result'
+      preLoaderRoute: typeof GameResultRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/play': {
@@ -104,6 +146,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  GameRoute: GameRoute,
+  GameResultRoute: GameResultRoute,
   PlayRoute: PlayRoute,
   ProfilesRoute: ProfilesRoute,
   SettingsRoute: SettingsRoute,
