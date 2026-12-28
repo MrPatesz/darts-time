@@ -15,10 +15,8 @@ function Index() {
             <Link to={"/play"}>
                 <Button w={"100%"}>Play</Button>
             </Link>
-            <Link to={"/"}>
-                <Button w={"100%"} disabled>
-                    Statistics
-                </Button>
+            <Link to={"/statistics"}>
+                <Button w={"100%"}>Statistics</Button>
             </Link>
             <Link to={"/history"}>
                 <Button w={"100%"}>History</Button>
