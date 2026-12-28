@@ -251,7 +251,7 @@ function RouteComponent() {
                                     </ActionIcon>
                                 </Tooltip>
                             }
-                            disabled={nextIsBot}
+                            readOnly={nextIsBot}
                         />
                     )}
                 </form.AppField>
