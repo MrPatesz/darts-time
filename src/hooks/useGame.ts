@@ -113,9 +113,12 @@ export const useGame = () => {
         return [...legWins].find(([, wins]) => wins >= config.legsForSet)?.[0];
     };
 
+    const effectiveSetsToWin = config.enableSets ? config.setsToWin : 1;
+
     const winnerId = config.profiles.find(
         (profile) =>
-            game.sets.filter((set) => getSetWinner(set) === profile.id).length >= config.setsToWin,
+            game.sets.filter((set) => getSetWinner(set) === profile.id).length >=
+            effectiveSetsToWin,
     )?.id;
 
     const profiles = config.profiles.map((configuredProfile, index) => {
@@ -200,7 +203,7 @@ export const useGame = () => {
                         (set) => getSetWinner(set) === setWinnerId,
                     ).length;
 
-                    if (completedSets >= config.setsToWin) {
+                    if (completedSets >= effectiveSetsToWin) {
                         next = config.profiles.findIndex((profile) => profile.id === setWinnerId);
                     } else {
                         sets = [...sets, { legs: [{ scores: [] }] }];

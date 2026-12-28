@@ -96,7 +96,7 @@ function RouteComponent() {
         },
     });
 
-    const setsFormat = config.setsToWin > 1;
+    const setsFormat = config.enableSets;
     const canUndo = game.sets.some((set) => set.legs.some((leg) => leg.scores.length > 0));
 
     const recordRemains = () => {

@@ -11,7 +11,6 @@ import {
 } from "@mantine/core";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
 
 import { PageTitle } from "../components/PageTitle";
 import { useAppForm } from "../hooks/useAppForm";
@@ -25,8 +24,6 @@ export const Route = createFileRoute("/play")({
 });
 
 function RouteComponent() {
-    const [enableSets, setEnableSets] = useState(false);
-
     const [config, setConfig] = useConfig();
     const { stopGame } = useGame();
     const navigate = useNavigate();
@@ -65,35 +62,54 @@ function RouteComponent() {
                                     />
                                 )}
                             </form.AppField>
-                            <Select
-                                label={"Format"}
-                                value={enableSets ? "Sets" : "Legs"}
-                                data={["Legs", "Sets"]}
-                                onChange={(newValue) => {
-                                    setEnableSets((prev) =>
-                                        newValue ? newValue === "Sets" : prev,
-                                    );
-                                    form.setFieldValue("setsToWin", 1);
-                                }}
-                            />
-                        </Group>
-                        <Group>
-                            {enableSets && (
-                                <form.AppField name="setsToWin">
-                                    {(field) => (
-                                        <field.NumberField label={"First to"} min={1} max={30} />
-                                    )}
-                                </form.AppField>
-                            )}
-                            <form.AppField name="legsForSet">
-                                {(field) => (
-                                    <field.NumberField
-                                        label={enableSets ? "Legs per set" : "First to"}
-                                        min={1}
-                                        max={30}
+                            <form.Subscribe selector={(state) => state.values.enableSets}>
+                                {(enableSets) => (
+                                    <Select
+                                        label={"Format"}
+                                        value={enableSets ? "Sets" : "Legs"}
+                                        data={["Legs", "Sets"]}
+                                        onChange={(newValue) => {
+                                            if (newValue) {
+                                                form.setFieldValue(
+                                                    "enableSets",
+                                                    newValue === "Sets",
+                                                );
+                                                if (newValue === "Legs") {
+                                                    form.setFieldValue("setsToWin", 1);
+                                                }
+                                            }
+                                        }}
                                     />
                                 )}
-                            </form.AppField>
+                            </form.Subscribe>
+                        </Group>
+                        <Group>
+                            <form.Subscribe selector={(state) => state.values.enableSets}>
+                                {(enableSets) => (
+                                    <>
+                                        {enableSets && (
+                                            <form.AppField name="setsToWin">
+                                                {(field) => (
+                                                    <field.NumberField
+                                                        label={"First to"}
+                                                        min={1}
+                                                        max={30}
+                                                    />
+                                                )}
+                                            </form.AppField>
+                                        )}
+                                        <form.AppField name="legsForSet">
+                                            {(field) => (
+                                                <field.NumberField
+                                                    label={enableSets ? "Legs per set" : "First to"}
+                                                    min={1}
+                                                    max={30}
+                                                />
+                                            )}
+                                        </form.AppField>
+                                    </>
+                                )}
+                            </form.Subscribe>
                         </Group>
                     </Stack>
                 </Paper>

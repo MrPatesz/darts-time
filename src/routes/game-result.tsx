@@ -22,7 +22,7 @@ function RouteComponent() {
     const historyRecordingStarted = useRef(false);
     const historyRestoreStarted = useRef(false);
     const winner = game.profiles.find((profile) => profile.id === game.winnerId);
-    const setsFormat = config.setsToWin > 1;
+    const setsFormat = config.enableSets;
     const gameInProgress = game.sets.some((set) => set.legs.some((leg) => leg.scores.length > 0));
 
     useEffect(() => {
