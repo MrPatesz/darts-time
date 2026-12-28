@@ -138,6 +138,9 @@ export const useGame = () => {
         return {
             id: configuredProfile.id,
             name: profile?.name,
+            type: profile?.type,
+            average: profile?.type === "DARTBOT" ? profile.average : 0,
+            checkoutPercentage: profile?.type === "DARTBOT" ? profile.checkout : 0,
             isNext: index === game.next,
             remaining:
                 config.startscore +

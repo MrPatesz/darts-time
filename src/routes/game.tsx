@@ -15,8 +15,10 @@ import { useEffect } from "react";
 import z from "zod";
 
 import { PageTitle } from "../components/PageTitle";
+import { ProfileType } from "../enums/profileType";
 import { useAppForm } from "../hooks/useAppForm";
 import { useGame } from "../hooks/useGame";
+import { checkoutScoreSchema } from "../schemas/checkoutScore";
 import { validScoreSchema } from "../schemas/validScore";
 
 export const Route = createFileRoute("/game")({
@@ -57,6 +59,71 @@ function RouteComponent() {
     }, []);
 
     const { game, config, undo, score, remains, stopGame } = useGame();
+    const nextProfile = game.profiles.find((profile) => profile.isNext);
+    const nextIsBot = nextProfile?.type === ProfileType.DARTBOT;
+
+    useEffect(() => {
+        if (!nextIsBot || game.winnerId !== undefined) {
+            return;
+        }
+
+        const timeout = setTimeout(() => {
+            const average = nextProfile?.average ?? 0;
+            const remaining = nextProfile?.remaining ?? 0;
+            let dartbotScore =
+                average === 0
+                    ? 0
+                    : Math.min(180, Math.floor((Math.random() * 180) / (90 / average)));
+
+            while (!validScoreSchema.safeParse(dartbotScore).success && dartbotScore > 0) {
+                dartbotScore -= 1;
+            }
+
+            const isCheckoutAttempt = checkoutScoreSchema.safeParse(remaining).success;
+            if (isCheckoutAttempt) {
+                const missedCheckouts = (() => {
+                    const activeLeg = game.sets.at(-1)?.legs.at(-1);
+                    const configuredProfile = config.profiles.find(
+                        (profile) => profile.id === nextProfile?.id,
+                    );
+                    if (!activeLeg || !configuredProfile || !nextProfile) {
+                        return 0;
+                    }
+
+                    let checkoutRemaining = config.startscore + configuredProfile.handicap;
+                    let misses = 0;
+                    for (const entry of activeLeg.scores) {
+                        if (entry.profileId !== nextProfile.id) {
+                            continue;
+                        }
+
+                        if (
+                            checkoutScoreSchema.safeParse(checkoutRemaining).success &&
+                            entry.score !== checkoutRemaining
+                        ) {
+                            misses += 1;
+                        }
+                        checkoutRemaining -= entry.score;
+                    }
+                    return misses;
+                })();
+
+                const checkoutPercentage = (nextProfile?.checkoutPercentage ?? 0) / 100;
+                const checkoutProbability =
+                    checkoutPercentage / (1 - checkoutPercentage) ** missedCheckouts;
+
+                if (Math.random() < Math.min(checkoutProbability, 1)) {
+                    dartbotScore = remaining;
+                } else if (dartbotScore >= remaining) {
+                    dartbotScore = Math.floor(remaining / 3);
+                }
+            }
+
+            score(dartbotScore);
+        }, 3000);
+
+        return () => clearTimeout(timeout);
+    }, [config, game.sets, game.winnerId, nextIsBot, nextProfile, score]);
 
     useBlocker({
         shouldBlockFn: () => {
@@ -163,7 +230,11 @@ function RouteComponent() {
                             max={180}
                             leftSection={
                                 <Tooltip label={"Undo"}>
-                                    <ActionIcon type={"button"} onClick={undo} disabled={!canUndo}>
+                                    <ActionIcon
+                                        type={"button"}
+                                        onClick={undo}
+                                        disabled={!canUndo || nextIsBot}
+                                    >
                                         <IconArrowBackUp />
                                     </ActionIcon>
                                 </Tooltip>
@@ -171,11 +242,16 @@ function RouteComponent() {
                             rightSectionWidth={34}
                             rightSection={
                                 <Tooltip label={"Remains"}>
-                                    <ActionIcon type={"button"} onClick={recordRemains}>
+                                    <ActionIcon
+                                        type={"button"}
+                                        onClick={recordRemains}
+                                        disabled={nextIsBot}
+                                    >
                                         <IconTransfer />
                                     </ActionIcon>
                                 </Tooltip>
                             }
+                            disabled={nextIsBot}
                         />
                     )}
                 </form.AppField>
