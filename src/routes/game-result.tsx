@@ -1,29 +1,93 @@
 import { Button, Chip, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import z from "zod";
 
 import { PageTitle } from "../components/PageTitle";
 import { useGame } from "../hooks/useGame";
+import { useHistory } from "../hooks/useHistory";
 
 export const Route = createFileRoute("/game-result")({
     component: RouteComponent,
+    validateSearch: z.object({
+        id: z.coerce.number().int().nonnegative().optional(),
+    }),
 });
 
 function RouteComponent() {
+    const { id } = Route.useSearch();
     const navigate = useNavigate();
-    const { config, game, stopGame } = useGame();
+    const { config, game, historyRecorded, markHistoryRecorded, restoreGame, stopGame } = useGame();
+    const { history, add: addHistory } = useHistory();
+    const historyRecordingStarted = useRef(false);
+    const historyRestoreStarted = useRef(false);
     const winner = game.profiles.find((profile) => profile.id === game.winnerId);
     const setsFormat = config.setsToWin > 1;
     const gameInProgress = game.sets.some((set) => set.legs.some((leg) => leg.scores.length > 0));
 
     useEffect(() => {
-        if (!winner) {
+        if (id !== undefined && !historyRestoreStarted.current) {
+            historyRestoreStarted.current = true;
+            const item = history[id];
+            if (item?.config && item.game) {
+                restoreGame(item.config, item.game);
+            } else {
+                void navigate({ to: "/play", replace: true });
+            }
+        }
+    }, [history, id, navigate, restoreGame]);
+
+    useEffect(() => {
+        if (
+            id === undefined &&
+            winner &&
+            game.winnerId !== undefined &&
+            !historyRecorded &&
+            !historyRecordingStarted.current
+        ) {
+            historyRecordingStarted.current = true;
+            const historyId = addHistory({
+                profiles: game.profiles.map((profile) => ({
+                    id: profile.id,
+                    average: profile.matchAverage,
+                    checkout: profile.checkout,
+                })),
+                winnerId: game.winnerId,
+                date: new Date(),
+                config,
+                game: {
+                    next: game.next,
+                    sets: game.sets,
+                },
+            });
+            markHistoryRecorded();
+            void navigate({
+                to: "/game-result",
+                search: { id: historyId },
+                replace: true,
+            });
+        }
+    }, [
+        addHistory,
+        game.profiles,
+        game.winnerId,
+        historyRecorded,
+        id,
+        config,
+        game,
+        markHistoryRecorded,
+        navigate,
+        winner,
+    ]);
+
+    useEffect(() => {
+        if (id === undefined && !winner) {
             void navigate({
                 to: gameInProgress ? "/game" : "/play",
                 replace: true,
             });
         }
-    }, [gameInProgress, navigate, winner]);
+    }, [gameInProgress, id, navigate, winner]);
 
     const playAgain = () => {
         stopGame();
@@ -32,7 +96,10 @@ function RouteComponent() {
 
     return (
         <Stack h={"100%"}>
-            <PageTitle title={winner ? "Game Results" : "Game Details"} />
+            <PageTitle
+                title={winner ? "Game Results" : "Game Details"}
+                backTo={id !== undefined ? "/history" : "/"}
+            />
             {winner ? (
                 <Stack flex={1} style={{ overflow: "auto" }}>
                     <Paper>

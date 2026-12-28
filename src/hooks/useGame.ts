@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import z from "zod";
 
 import { checkoutScoreSchema } from "../schemas/checkoutScore";
@@ -8,7 +9,7 @@ import { useConfig } from "./useConfig";
 import { useProfiles } from "./useProfiles";
 import { useValidLocalStorage } from "./useValidLocalStorage";
 
-const gameSchema = (profileCount: number) =>
+export const gameSchema = (profileCount: number) =>
     z.object({
         next: z
             .int()
@@ -34,7 +35,7 @@ const gameSchema = (profileCount: number) =>
             .nonempty(),
     });
 
-type StoredGame = z.infer<ReturnType<typeof gameSchema>>;
+export type StoredGame = z.infer<ReturnType<typeof gameSchema>>;
 
 const defaultGame: Readonly<StoredGame> = {
     next: 0,
@@ -76,12 +77,17 @@ const getCheckoutRate = (sets: StoredGame["sets"], profileId: number, startingSc
 
 export const useGame = () => {
     const { getById } = useProfiles();
-    const [config] = useConfig();
+    const [config, setConfig] = useConfig();
 
     const [game, setGame] = useValidLocalStorage({
         key: "game",
         schema: gameSchema(config.profiles.length),
         defaultValue: defaultGame,
+    });
+    const [historyRecorded, setHistoryRecorded] = useValidLocalStorage({
+        key: "game-history-recorded",
+        schema: z.boolean(),
+        defaultValue: false,
     });
 
     const activeSet = game.sets.at(-1);
@@ -274,11 +280,26 @@ export const useGame = () => {
         return true;
     };
 
-    const stopGame = () => setGame(defaultGame);
+    const stopGame = useCallback(() => {
+        setGame(defaultGame);
+        setHistoryRecorded(false);
+    }, [setGame, setHistoryRecorded]);
+    const markHistoryRecorded = useCallback(() => setHistoryRecorded(true), [setHistoryRecorded]);
+    const restoreGame = useCallback(
+        (storedConfig: typeof config, storedGame: StoredGame) => {
+            setConfig(storedConfig);
+            setGame(storedGame);
+            setHistoryRecorded(true);
+        },
+        [setConfig, setGame, setHistoryRecorded],
+    );
 
     return {
         config,
         game: { ...game, profiles, winnerId },
+        historyRecorded,
+        markHistoryRecorded,
+        restoreGame,
         undo,
         score,
         remains,

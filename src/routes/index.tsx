@@ -20,6 +20,9 @@ function Index() {
                     Statistics
                 </Button>
             </Link>
+            <Link to={"/history"}>
+                <Button w={"100%"}>History</Button>
+            </Link>
             <Link to={"/profiles"}>
                 <Button w={"100%"}>Profiles</Button>
             </Link>
