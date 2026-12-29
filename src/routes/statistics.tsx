@@ -270,7 +270,7 @@ function RouteComponent() {
             ) : (
                 <Chart
                     definition={definition}
-                    aspectRatio={4 / 3}
+                    aspectRatio={9 / 16}
                     ariaLabel={"Player averages, highest scores, and highest checkouts by date"}
                 />
             )}
