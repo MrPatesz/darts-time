@@ -185,7 +185,7 @@ function RouteComponent() {
             <PageTitle
                 title={`First to ${setsFormat ? `${config.setsToWin} sets (${config.legsForSet} legs)` : `${config.legsForSet} legs`}`}
             />
-            <SimpleGrid cols={Math.max(game.profiles.length, 2)}>
+            <SimpleGrid cols={Math.min(game.profiles.length, 2)}>
                 {game.profiles.map((p) => (
                     <Paper key={p.id} bg={p.isNext ? theme.primaryColor : undefined}>
                         <Stack align={"center"} gap={0}>
