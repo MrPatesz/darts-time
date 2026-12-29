@@ -22,8 +22,8 @@ function RouteComponent() {
     const { profiles, remove } = useProfiles();
 
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus<Profile>>({
-        columnAccessor: "id",
-        direction: "asc",
+        columnAccessor: "type",
+        direction: "desc",
     });
 
     const records = profiles.toSorted(
