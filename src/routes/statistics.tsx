@@ -252,7 +252,7 @@ function RouteComponent() {
     }, [averageRows, scoreRows, checkoutRows, players, selectedPlayerId, selectedSeriesId]);
 
     return (
-        <Stack h={"100%"}>
+        <Stack>
             <PageTitle title="Statistics" />
             <Select
                 label={"Player"}
@@ -263,17 +263,16 @@ function RouteComponent() {
                 }))}
                 onChange={(value) => setSelectedPlayerId(value === null ? null : Number(value))}
                 searchable
+                flex={0}
             />
             {averageRows.length === 0 ? (
                 <Text ta={"center"}>No player statistics yet.</Text>
             ) : (
-                <Stack flex={1} justify={"center"} style={{ minHeight: 0 }}>
-                    <Chart
-                        definition={definition}
-                        height={420}
-                        ariaLabel="Player averages, highest scores, and highest checkouts by date"
-                    />
-                </Stack>
+                <Chart
+                    definition={definition}
+                    aspectRatio={4 / 3}
+                    ariaLabel={"Player averages, highest scores, and highest checkouts by date"}
+                />
             )}
         </Stack>
     );

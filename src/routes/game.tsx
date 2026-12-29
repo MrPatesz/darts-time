@@ -3,6 +3,7 @@ import {
     Chip,
     Group,
     Paper,
+    ScrollArea,
     SimpleGrid,
     Stack,
     Title,
@@ -199,17 +200,25 @@ function RouteComponent() {
                                 </Tooltip>
                             </Group>
                             <Title fz={48}>{p.remaining}</Title>
-                            <Group wrap="wrap" gap={4} justify={"center"}>
-                                <Tooltip refProp={"rootRef"} label={"Match Average"}>
-                                    <Chip>ma: {p.matchAverage}</Chip>
-                                </Tooltip>
-                                <Tooltip refProp={"rootRef"} label={"Leg Average"}>
-                                    <Chip>la: {p.legAverage}</Chip>
-                                </Tooltip>
-                                <Tooltip refProp={"rootRef"} label={"Checkout"}>
-                                    <Chip>c: {p.checkout}%</Chip>
-                                </Tooltip>
-                            </Group>
+                            <ScrollArea w={"calc(100% + 20px)"} type={"never"}>
+                                <Group
+                                    gap={4}
+                                    wrap={"nowrap"}
+                                    w={"max-content"}
+                                    miw={"100%"}
+                                    justify={"center"}
+                                >
+                                    <Tooltip refProp={"rootRef"} label={"Match Average"}>
+                                        <Chip>ma: {p.matchAverage}</Chip>
+                                    </Tooltip>
+                                    <Tooltip refProp={"rootRef"} label={"Leg Average"}>
+                                        <Chip>la: {p.legAverage}</Chip>
+                                    </Tooltip>
+                                    <Tooltip refProp={"rootRef"} label={"Checkout"}>
+                                        <Chip>c: {p.checkout}%</Chip>
+                                    </Tooltip>
+                                </Group>
+                            </ScrollArea>
                         </Stack>
                     </Paper>
                 ))}
