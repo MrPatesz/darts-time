@@ -132,7 +132,7 @@ function RouteComponent() {
                 return false;
             }
 
-            const result = confirm("Would you like to stop the game?");
+            const result = window.confirm("Would you like to stop the game?");
 
             if (result) {
                 stopGame();

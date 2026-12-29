@@ -227,7 +227,7 @@ export const useGame = () => {
     };
 
     const undo = () => {
-        if (!confirm("Would you like to undo?")) {
+        if (!window.confirm("Would you like to undo?")) {
             return;
         }
 

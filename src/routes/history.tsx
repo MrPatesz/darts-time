@@ -1,7 +1,6 @@
-import { ActionIcon, Button, Group, Modal, Stack, Table, Text, Tooltip } from "@mantine/core";
+import { ActionIcon, Stack, Table, Text, Tooltip } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
 
 import { PageTitle } from "../components/PageTitle";
 import { useHistory } from "../hooks/useHistory";
@@ -14,7 +13,6 @@ export const Route = createFileRoute("/history")({
 function RouteComponent() {
     const { history, remove } = useHistory();
     const { getById } = useProfiles();
-    const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
     const navigate = useNavigate();
 
     return (
@@ -71,7 +69,15 @@ function RouteComponent() {
                                             <Tooltip label={"Delete"}>
                                                 <ActionIcon
                                                     aria-label={"Delete history item"}
-                                                    onClick={() => setDeleteIndex(index)}
+                                                    onClick={() => {
+                                                        if (
+                                                            window.confirm(
+                                                                "Would you like to delete this history item?",
+                                                            )
+                                                        ) {
+                                                            remove(index);
+                                                        }
+                                                    }}
                                                 >
                                                     <IconTrash />
                                                 </ActionIcon>
@@ -84,31 +90,6 @@ function RouteComponent() {
                     </Table>
                 </Table.ScrollContainer>
             )}
-            <Modal
-                opened={deleteIndex !== null}
-                onClose={() => setDeleteIndex(null)}
-                title={"Delete history item?"}
-            >
-                <Stack>
-                    <Text>This completed game will be removed from history.</Text>
-                    <Group justify={"flex-end"}>
-                        <Button variant={"default"} onClick={() => setDeleteIndex(null)}>
-                            Cancel
-                        </Button>
-                        <Button
-                            color={"red"}
-                            onClick={() => {
-                                if (deleteIndex !== null) {
-                                    remove(deleteIndex);
-                                    setDeleteIndex(null);
-                                }
-                            }}
-                        >
-                            Delete
-                        </Button>
-                    </Group>
-                </Stack>
-            </Modal>
         </Stack>
     );
 }

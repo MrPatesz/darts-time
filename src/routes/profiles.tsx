@@ -72,7 +72,9 @@ function RouteComponent() {
                                     style: { height: 32 },
                                     icon: <IconTrash />,
                                     onClick: () => {
-                                        if (confirm("Would you like to delete this profile?")) {
+                                        if (
+                                            window.confirm("Would you like to delete this profile?")
+                                        ) {
                                             remove(record.id);
                                         }
                                     },
