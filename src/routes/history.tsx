@@ -11,13 +11,18 @@ export const Route = createFileRoute("/history")({
 });
 
 function RouteComponent() {
-    const { history, remove } = useHistory();
+    const { history, remove, error } = useHistory();
     const { getById } = useProfiles();
     const navigate = useNavigate();
 
     return (
         <Stack h={"100%"}>
             <PageTitle title="History" />
+            {error && (
+                <Text c={"var(--mantine-color-error)"} size={"sm"}>
+                    {error instanceof Error ? error.message : "Failed to update match history."}
+                </Text>
+            )}
             {history.length === 0 ? (
                 <Text ta={"center"}>No completed games yet.</Text>
             ) : (
@@ -37,19 +42,18 @@ function RouteComponent() {
                             </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
-                            {[...history].reverse().map((item, reverseIndex) => {
-                                const index = history.length - 1 - reverseIndex;
+                            {[...history].reverse().map((item) => {
                                 const winner = getById(item.winnerId);
                                 const winnerName = winner?.name ?? "Unknown player";
 
                                 return (
                                     <Table.Tr
-                                        key={`${item.date.toISOString()}-${index}`}
+                                        key={item.id}
                                         style={{ cursor: "pointer" }}
                                         onClick={() =>
                                             void navigate({
                                                 to: "/game-result",
-                                                search: { id: index },
+                                                search: { id: item.id },
                                             })
                                         }
                                     >
@@ -75,7 +79,7 @@ function RouteComponent() {
                                                                 "Would you like to delete this history item?",
                                                             )
                                                         ) {
-                                                            remove(index);
+                                                            void remove(item.id).catch(() => {});
                                                         }
                                                     }}
                                                 >

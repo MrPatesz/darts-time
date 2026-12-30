@@ -19,12 +19,15 @@
         ]
     },
     "dependencies": {
+        "@electric-sql/pglite": "^0.6.4",
         "@mantine/core": "^9.4.2",
         "@tabler/icons-react": "^3.45.0",
         "@tanstack/charts": "^1.6.1",
         "@tanstack/react-form": "^1.33.2",
+        "@tanstack/react-query": "^5.109.0",
         "@tanstack/react-router": "^1.170.18",
         "@uidotdev/usehooks": "^2.4.1",
+        "drizzle-orm": "^0.45.4",
         "mantine-contextmenu": "^9.4.0",
         "mantine-datatable": "^9.4.0",
         "react": "^19.2.7",

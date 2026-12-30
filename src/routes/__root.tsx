@@ -23,6 +23,7 @@ import "../styles/root.css";
 import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { ContextMenuProvider } from "mantine-contextmenu";
 
+import { DatabaseProvider } from "../contexts/databaseContext";
 import { usePrimaryColor } from "../contexts/primaryColorContext";
 
 export const Route = createRootRoute({ component: RootLayout });
@@ -33,9 +34,11 @@ function RootLayout() {
     return (
         <MantineProvider theme={{ ...theme, primaryColor }} defaultColorScheme={"auto"}>
             <ContextMenuProvider>
-                <Box p={"xs"} h={"100dvh"} w={"100dvw"}>
-                    <Outlet />
-                </Box>
+                <DatabaseProvider>
+                    <Box p={"xs"} h={"100dvh"} w={"100dvw"}>
+                        <Outlet />
+                    </Box>
+                </DatabaseProvider>
             </ContextMenuProvider>
         </MantineProvider>
     );

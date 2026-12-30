@@ -8,6 +8,9 @@ import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig({
     server: { open: true },
     base: "/darts-time/",
+    optimizeDeps: {
+        exclude: ["@electric-sql/pglite"],
+    },
     plugins: [
         tanstackRouter({
             target: "react",
@@ -19,6 +22,10 @@ export default defineConfig({
             registerType: "autoUpdate",
             manifest: false,
             manifestFilename: "site.webmanifest",
+            workbox: {
+                globPatterns: ["**/*.{js,css,html,ico,png,svg,wasm,data}"],
+                maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
+            },
         }),
     ],
 });

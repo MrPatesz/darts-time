@@ -1,87 +1,89 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
-import z from "zod";
 
-import { averageSchema } from "../schemas/average";
-import { checkoutSchema } from "../schemas/checkout";
-import { getConfigSchema } from "../schemas/config";
-import { idSchema, type Id } from "../schemas/id";
-import { validScoreSchema } from "../schemas/validScore";
-import { useValidLocalStorage } from "./useValidLocalStorage";
+import {
+    createHistoryItem,
+    deleteHistoryItem,
+    historyQueryOptions,
+    queryKeys,
+} from "../db/queries";
+import type { HistoryItem, HistoryItemInput } from "../schemas/history";
+import type { Id } from "../schemas/id";
 
-const historyItemSchema = z.object({
-    profiles: z.array(
-        z.object({
-            id: idSchema,
-            average: averageSchema,
-            checkout: checkoutSchema,
-        }),
-    ),
-    winnerId: idSchema,
-    date: z.coerce.date(),
-    config: getConfigSchema(1).optional(),
-    game: z
-        .object({
-            next: z.int().nonnegative(),
-            sets: z
-                .array(
-                    z.object({
-                        legs: z
-                            .array(
-                                z.object({
-                                    scores: z.array(
-                                        z.object({
-                                            profileId: idSchema,
-                                            score: validScoreSchema,
-                                        }),
-                                    ),
-                                }),
-                            )
-                            .nonempty(),
-                    }),
-                )
-                .nonempty(),
-        })
-        .optional(),
-});
+export type { HistoryItem, HistoryItemInput } from "../schemas/history";
 
-export type HistoryItem = z.infer<typeof historyItemSchema>;
+const emptyHistory: Array<HistoryItem> = [];
 
 export const useHistory = () => {
-    const [history, setHistory] = useValidLocalStorage({
-        key: "history",
-        schema: z.array(historyItemSchema),
-        defaultValue: [],
+    const queryClient = useQueryClient();
+    const historyQuery = useQuery(historyQueryOptions);
+    const history = historyQuery.data ?? emptyHistory;
+
+    const addMutation = useMutation({
+        mutationFn: createHistoryItem,
+        onSuccess: (created) => {
+            queryClient.setQueryData<Array<HistoryItem>>(queryKeys.history, (prev = []) => [
+                ...prev,
+                created,
+            ]);
+        },
     });
 
-    const add = useCallback(
-        (item: HistoryItem) => {
-            const id = history.length;
-            setHistory((prev) => [...prev, item]);
-            return id;
+    const removeMutation = useMutation({
+        mutationFn: deleteHistoryItem,
+        onSuccess: (_data, id) => {
+            queryClient.setQueryData<Array<HistoryItem>>(queryKeys.history, (prev = []) =>
+                prev.filter((item) => item.id !== id),
+            );
         },
-        [history.length, setHistory],
+    });
+
+    const { mutateAsync: addAsync } = addMutation;
+    const { mutateAsync: removeAsync } = removeMutation;
+
+    const add = useCallback(
+        async (item: HistoryItemInput): Promise<Id> => {
+            const created = await addAsync(item);
+            return created.id;
+        },
+        [addAsync],
     );
 
     const remove = useCallback(
-        (index: number) => setHistory((prev) => prev.toSpliced(index, 1)),
-        [setHistory],
+        async (id: Id): Promise<void> => {
+            await removeAsync(id);
+        },
+        [removeAsync],
     );
 
-    const getStats = (id: Id) => {
-        return history
-            .map((item) => {
-                const player = item.profiles.find((p) => p.id === id);
-                return (
-                    player && {
-                        average: player.average,
-                        checkout: player.checkout,
-                        won: item.winnerId === id,
-                        date: item.date,
-                    }
-                );
-            })
-            .filter(Boolean);
-    };
+    const getById = useCallback((id: Id) => history.find((item) => item.id === id), [history]);
 
-    return { history, add, remove, getStats };
+    const getStats = useCallback(
+        (id: Id) => {
+            return history
+                .map((item) => {
+                    const player = item.profiles.find((p) => p.id === id);
+                    return (
+                        player && {
+                            average: player.average,
+                            checkout: player.checkout,
+                            won: item.winnerId === id,
+                            date: item.date,
+                        }
+                    );
+                })
+                .filter(Boolean);
+        },
+        [history],
+    );
+
+    return {
+        history,
+        add,
+        remove,
+        getById,
+        getStats,
+        isPending: historyQuery.isPending || addMutation.isPending || removeMutation.isPending,
+        error: historyQuery.error ?? addMutation.error ?? removeMutation.error,
+    };
 };

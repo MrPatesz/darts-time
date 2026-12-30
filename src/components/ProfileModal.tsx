@@ -1,4 +1,4 @@
-import { Button, Modal, Stack } from "@mantine/core";
+import { Button, Modal, Stack, Text } from "@mantine/core";
 
 import { ProfileType } from "../enums/profileType";
 import { useAppForm } from "../hooks/useAppForm";
@@ -7,7 +7,7 @@ import type { Id } from "../schemas/id";
 import { type Profile, profileSchema } from "../schemas/profile";
 
 export function ProfileModal({ id, onClose }: { id: Id; onClose: (newId?: number) => void }) {
-    const { profiles, add, update } = useProfiles();
+    const { profiles, add, update, isPending, error } = useProfiles();
 
     const creation = id === 0;
 
@@ -18,8 +18,12 @@ export function ProfileModal({ id, onClose }: { id: Id; onClose: (newId?: number
     const form = useAppForm({
         defaultValues,
         validators: { onSubmit: profileSchema },
-        onSubmit: ({ value }) => {
-            onClose((creation ? add : update)(value));
+        onSubmit: async ({ value }) => {
+            try {
+                onClose(await (creation ? add : update)(value));
+            } catch {
+                // Mutation error is captured and displayed via TanStack Query state.
+            }
         },
     });
 
@@ -79,7 +83,14 @@ export function ProfileModal({ id, onClose }: { id: Id; onClose: (newId?: number
                                     )
                                 }
                             </form.Subscribe>
-                            <Button type={"submit"} disabled={!isDirty}>
+                            {error && (
+                                <Text c={"var(--mantine-color-error)"} size={"sm"}>
+                                    {error instanceof Error
+                                        ? error.message
+                                        : "Failed to save profile."}
+                                </Text>
+                            )}
+                            <Button type={"submit"} disabled={!isDirty} loading={isPending}>
                                 Submit
                             </Button>
                         </Stack>

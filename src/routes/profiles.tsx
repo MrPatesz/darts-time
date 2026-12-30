@@ -1,4 +1,4 @@
-import { ActionIcon, Stack, Table, Tooltip } from "@mantine/core";
+import { ActionIcon, Stack, Table, Text, Tooltip } from "@mantine/core";
 import { IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMediaQuery } from "@uidotdev/usehooks";
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/profiles")({
 
 function RouteComponent() {
     const [id, setId] = useState<number | null>(null);
-    const { profiles, remove } = useProfiles();
+    const { profiles, remove, error } = useProfiles();
 
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus<Profile>>({
         columnAccessor: "type",
@@ -48,6 +48,11 @@ function RouteComponent() {
                         </Tooltip>
                     }
                 />
+                {error && (
+                    <Text c={"var(--mantine-color-error)"} size={"sm"}>
+                        {error instanceof Error ? error.message : "Failed to update profiles."}
+                    </Text>
+                )}
                 <Table.ScrollContainer
                     minWidth={undefined}
                     maxHeight={"100%"}
@@ -75,7 +80,7 @@ function RouteComponent() {
                                         if (
                                             window.confirm("Would you like to delete this profile?")
                                         ) {
-                                            remove(record.id);
+                                            void remove(record.id).catch(() => {});
                                         }
                                     },
                                 },

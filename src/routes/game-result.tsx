@@ -18,7 +18,7 @@ function RouteComponent() {
     const { id } = Route.useSearch();
     const navigate = useNavigate();
     const { config, game, historyRecorded, markHistoryRecorded, restoreGame, stopGame } = useGame();
-    const { history, add: addHistory } = useHistory();
+    const { getById: getHistoryById, add: addHistory, error: historyError } = useHistory();
     const historyRecordingStarted = useRef(false);
     const historyRestoreStarted = useRef(false);
     const winner = game.profiles.find((profile) => profile.id === game.winnerId);
@@ -28,14 +28,14 @@ function RouteComponent() {
     useEffect(() => {
         if (id !== undefined && !historyRestoreStarted.current) {
             historyRestoreStarted.current = true;
-            const item = history[id];
+            const item = getHistoryById(id);
             if (item?.config && item.game) {
                 restoreGame(item.config, item.game);
             } else {
                 void navigate({ to: "/play", replace: true });
             }
         }
-    }, [history, id, navigate, restoreGame]);
+    }, [getHistoryById, id, navigate, restoreGame]);
 
     useEffect(() => {
         if (
@@ -46,7 +46,7 @@ function RouteComponent() {
             !historyRecordingStarted.current
         ) {
             historyRecordingStarted.current = true;
-            const historyId = addHistory({
+            void addHistory({
                 profiles: game.profiles.map((profile) => ({
                     id: profile.id,
                     average: profile.matchAverage,
@@ -59,13 +59,19 @@ function RouteComponent() {
                     next: game.next,
                     sets: game.sets,
                 },
-            });
-            markHistoryRecorded();
-            void navigate({
-                to: "/game-result",
-                search: { id: historyId },
-                replace: true,
-            });
+            })
+                .then((historyId) => {
+                    historyRestoreStarted.current = true;
+                    markHistoryRecorded();
+                    void navigate({
+                        to: "/game-result",
+                        search: { id: historyId },
+                        replace: true,
+                    });
+                })
+                .catch(() => {
+                    historyRecordingStarted.current = false;
+                });
         }
     }, [
         addHistory,
@@ -100,6 +106,13 @@ function RouteComponent() {
                 title={winner ? "Game Results" : "Game Details"}
                 backTo={id !== undefined ? "/history" : "/"}
             />
+            {historyError && (
+                <Text c={"var(--mantine-color-error)"} size={"sm"}>
+                    {historyError instanceof Error
+                        ? historyError.message
+                        : "Failed to save match history."}
+                </Text>
+            )}
             {winner ? (
                 <Stack flex={1} style={{ overflow: "auto" }}>
                     <Paper>
